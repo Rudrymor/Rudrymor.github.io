@@ -65,7 +65,7 @@
     const title = document.createElement('b');
     const details = document.createElement('div');
     const image = document.createElement('img');
-    const price = priceFor(item);
+    const price = isToy ? priceFor({price: item.price}) : priceFor(item);
     const photo = imagePath(item.image);
     const cutout = !isToy && demoPartPhotos.get(name) === photo ? partCutouts.get(name) : '';
     image.alt = '';
@@ -88,7 +88,15 @@
       el.addEventListener('click', () => choose(el));
     }
     if (Number.isSafeInteger(item.id)) el.dataset.productId = String(item.id);
-    el.append(image, details);
+    if (isToy) {
+      const frame = document.createElement('span');
+      frame.className = 'toy-frame';
+      const backdrop = () => frame.style.setProperty('--toy-photo', 'url(' + JSON.stringify(image.src) + ')');
+      backdrop();
+      image.addEventListener('error', backdrop, { once: true });
+      frame.append(image);
+      el.append(frame, details);
+    } else el.append(image, details);
     return el;
   }
 

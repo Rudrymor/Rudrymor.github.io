@@ -51,9 +51,7 @@
       "image": "images/toy-1.jpg",
       "category": "decor",
       "material": "PLA",
-      "price_s": "680 ₽",
-      "price_m": "1 200 ₽",
-      "price_l": "1 800 ₽"
+      "price": "1 200 ₽"
     },
     {
       "id": 6,
@@ -117,9 +115,7 @@
       "image": "images/toy-2.jpg",
       "category": "decor",
       "material": "PLA",
-      "price_s": "",
-      "price_m": "",
-      "price_l": ""
+      "price": "950 ₽"
     },
     {
       "id": 12,
@@ -128,9 +124,7 @@
       "image": "images/toy-3.jpg",
       "category": "decor",
       "material": "PLA",
-      "price_s": "",
-      "price_m": "",
-      "price_l": ""
+      "price": "750 ₽"
     }
   ]
 }
