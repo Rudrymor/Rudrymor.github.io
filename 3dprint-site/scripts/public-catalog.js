@@ -68,13 +68,12 @@
     const price = isToy ? priceFor({price: item.price}) : priceFor(item);
     const photo = imagePath(item.image);
     const cutout = !isToy && demoPartPhotos.get(name) === photo ? partCutouts.get(name) : '';
-    image.alt = '';
-    image.src = cutout || photo || noPhoto;
+    image.alt = name;
+    image.src = photo || noPhoto;
     image.addEventListener('error', () => { image.src = noPhoto; }, { once: true });
     title.textContent = name;
     details.append(title);
-    const lines = isToy ? [price || 'Цена по запросу']
-      : [text(item.description, 1000), text(item.material), text(item.dimensions), price || 'Цена по запросу'];
+    const lines = [price || 'Цена по запросу'];
     for (const line of lines.filter(Boolean)) {
       const detail = document.createElement('small');
       detail.textContent = line;
