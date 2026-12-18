@@ -1,0 +1,10 @@
+/* Supporting controls: graphite surfaces and satin copper accents. */
+/* Footer contact belongs to document flow, never a floating overlay. */
+footer .contact-slot{display:flex;justify-content:center;clear:both;padding:16px 0 max(12px,env(safe-area-inset-bottom));width:100%;box-sizing:border-box}footer .vk-contact{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;box-sizing:border-box;border:1px solid #936c4c;border-radius:12px 3px;background:#30261f;color:#f5cca3;font-weight:600;line-height:1.2;text-decoration:none}footer .vk-contact:hover{background:#453125;border-color:#cf956a}footer .vk-contact:focus-visible{outline:2px solid #f4c18e;outline-offset:3px}@media(max-width:740px){footer:has(.contact-slot){padding-bottom:max(72px,env(safe-area-inset-bottom))}}
+nav .logo{color:#ff9951;background:linear-gradient(112deg,#e77a46 0%,#ffab5d 32%,#ffdc99 49%,#ff9951 68%,#ed7846 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:none}
+@media(forced-colors:active){nav .logo{background:none;-webkit-text-fill-color:LinkText}}
+body :is(.btn-primary,.btn-submit,.attach-btn,.vk-float,.lb-btn,.nav-toggle){background:#292420;color:#efdbc5;border:1px solid #79634f;box-shadow:none;text-shadow:none;animation:none;transition:background-color .18s,border-color .18s,color .18s}
+body :is(.btn-primary,.btn-submit,.attach-btn,.vk-float,.lb-btn,.nav-toggle):hover{background:#393028;color:#fff0df;border-color:#b89571;box-shadow:none;transform:none}
+body .btn-submit:not(.btn-submit-secondary){background:#654730;color:#fff2df}body .btn-submit:not(.btn-submit-secondary):hover{background:#79563b}
+body .nav-home .nav-link{color:#d8bda2;text-shadow:none;animation:none;font-weight:650}body .nav-home .nav-link:hover{color:#fff0df}
+body :is(button,a):focus-visible{outline:2px solid #ecc59d;outline-offset:3px}body button:disabled{opacity:.55}
