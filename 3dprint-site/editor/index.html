@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Работы · 3DArtStudio</title>
+<style>
+*{box-sizing:border-box}body{background:#0d191c;color:#edfafa;font:16px/1.45 system-ui;margin:0 auto;padding:18px;max-width:950px}nav,header,#tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}#tabs{justify-content:center;margin:20px auto}button,a,input,textarea,.upload{color:inherit;background:#182b30;border:1px solid #39565b;border-radius:12px;padding:11px 14px;font:inherit;text-decoration:none;cursor:pointer}input,textarea{width:100%;margin-top:5px;cursor:text;background:#0d191c}label{display:block;color:#b1ccce}button[aria-pressed=true],.primary{background:#78dfca;color:#08221e;font-weight:650}main{display:grid;grid-template-columns:230px 1fr;gap:18px}form,aside,section{background:#142428;border:1px solid #2d484e;border-radius:19px;padding:16px}form{display:grid;gap:14px}#rail{display:flex;flex-direction:column;overflow:auto;max-height:620px;gap:10px}figure{margin:0;flex:none}img{display:block;width:100%;object-fit:contain;aspect-ratio:1;border-radius:12px}figcaption{text-align:center;font-size:14px;padding:6px}#photo{max-height:250px;background:#0f1d20}small,p{color:#bbd1d2}a{display:inline-block}section{margin-top:14px}h2{font-size:19px;margin:0 0 12px}.upload{text-align:center}#msg{color:#ffcb8c}#msg:empty,[hidden]{display:none}#file{max-width:100%}button:disabled{opacity:.6}
+@media(max-width:670px){main{grid-template-columns:minmax(0,1fr)}#rail{flex-direction:row;scroll-snap-type:x mandatory}figure{width:40%;scroll-snap-align:start}aside{padding:10px}body{padding:12px}#photo{max-height:190px}nav{font-size:14px}form{padding:13px}}
+</style>
+<nav><strong>3DArtStudio</strong><a href="../">Открыть сайт ↗</a></nav>
+<div id="tabs"><button id="toys">Игрушки</button><button id="parts">Детали</button></div>
+<main><aside><h2 id="count">Мои работы</h2><div id="rail"></div></aside>
+<div><form id="card"><header><b>Новая работа</b><button type="button" id="sample" disabled>Образец</button></header>
+<img id="photo" hidden alt="Ваше фото">
+<label>Выбрать своё фото<input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Название<input id="title" maxlength="100" required></label>
+<label id="pricing">Цена в рублях<input id="price" type="number" min="1" max="9999999" required></label>
+<label>Описание<textarea id="desc" rows="2" maxlength="500"></textarea></label>
+<button class="primary" id="save" disabled>Подготовить публикацию</button>
+<small>Выставить работу на сайт может только владелец через GitHub.</small></form>
+<p id="msg" role="status"></p>
+<section id="confirm" hidden><h2>Подтвердите на GitHub</h2>
+<p>1. Скопируйте список мобильных работ с новой карточкой.</p><button id="copy">Скопировать</button>
+<p>2. Войдите в GitHub, выделите весь текст файла mobile.json и вставьте скопированный список. Подтвердите через Commit changes дважды.</p>
+<a class="primary" href="https://github.com/Rudrymor/Rudrymor.github.io/edit/main/3dprint-site/mobile.json" target="_blank" rel="noopener noreferrer">Открыть файл на GitHub ↗</a>
+<p>Если вставить не получается, <a id="download" download="mobile.json">скачайте mobile.json</a> и <a href="https://github.com/Rudrymor/Rudrymor.github.io/upload/main/3dprint-site" target="_blank" rel="noopener noreferrer">загрузите его на GitHub</a> под тем же именем.</p>
+<p>После сборки обновите <a id="visit" href="../order.html#toys">витрину ↗</a>. Перед следующим добавлением заново откройте редактор.</p></section></div></main>
+<script src="add.js"></script></html>

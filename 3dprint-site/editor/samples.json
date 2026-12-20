@@ -1,0 +1,24 @@
+[
+  {
+    "id": 9206,
+    "image": "images/studio-pulley.png",
+    "name": "Зубчатый шкив",
+    "category": "techno",
+    "description": "Красный шкив с бортиками для зубчатого ремня.",
+    "material": "PETG",
+    "price": "",
+    "stock_status": "made_to_order",
+    "lead_time": "Срок уточняется"
+  },
+  {
+    "id": 9212,
+    "image": "images/studio-turtle.png",
+    "name": "Черепашка Лагуна",
+    "category": "decor",
+    "description": "Бирюзовая морская черепашка с рельефным панцирем.",
+    "material": "PLA",
+    "price": "890 ₽",
+    "stock_status": "made_to_order",
+    "lead_time": "Срок уточняется"
+  }
+]

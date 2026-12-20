@@ -1,94 +1,114 @@
 {
   "items": [
     {
-      "id": 101,
-      "name": "Дракончик Искра",
-      "price": "1 200 ₽",
-      "description": "Мятный дракончик с красными крыльями.",
-      "material": "PLA",
-      "category": "decor",
-      "image": "images/sample-dragon.png"
+      "id": 9201,
+      "image": "images/studio-hose.png",
+      "name": "Переходник для шланга",
+      "category": "techno",
+      "description": "Ступенчатый переходник для соединения шлангов разного диаметра.",
+      "material": "PETG",
+      "price": "",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
     },
     {
-      "id": 102,
-      "name": "Лисёнок Рыжик",
-      "price": "850 ₽",
-      "description": "Рыжий лисёнок для книжной полки.",
-      "material": "PLA",
-      "category": "decor",
-      "image": "images/sample-fox.png"
+      "id": 9202,
+      "image": "images/studio-guard.png",
+      "name": "Решётка вентилятора",
+      "category": "techno",
+      "description": "Кольцевая решётка с четырьмя точками крепления.",
+      "material": "PETG",
+      "price": "",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
     },
     {
-      "id": 103,
-      "name": "Жёлтая подлодка",
-      "price": "950 ₽",
-      "description": "Миниатюрная подлодка с иллюминаторами.",
-      "material": "PLA",
-      "category": "decor",
-      "image": "images/sample-sub.png"
+      "id": 9203,
+      "image": "images/studio-case.png",
+      "name": "Корпус для электроники",
+      "category": "techno",
+      "description": "Съёмная крышка и боковые вентиляционные прорези.",
+      "material": "PETG",
+      "price": "",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
     },
     {
-      "id": 104,
-      "name": "Осьминог Чернилька",
+      "id": 9204,
+      "image": "images/studio-bits.png",
+      "name": "Органайзер для бит",
+      "category": "techno",
+      "description": "Настольная подставка с шестигранными гнёздами.",
+      "material": "PETG",
+      "price": "",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
+    },
+    {
+      "id": 9205,
+      "image": "images/studio-block.png",
+      "name": "Призма для заготовок",
+      "category": "techno",
+      "description": "Опора с V-образным пазом для круглых заготовок.",
+      "material": "PETG",
+      "price": "",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
+    },
+    {
+      "id": 9207,
+      "image": "images/studio-dino.png",
+      "name": "Стегозавр Мята",
+      "category": "decor",
+      "description": "Мятный динозаврик с подвижным хвостом и коралловыми пластинами.",
+      "material": "PLA",
+      "price": "1250 ₽",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
+    },
+    {
+      "id": 9208,
+      "image": "images/studio-owl.png",
+      "name": "Совёнок Луна",
+      "category": "decor",
+      "description": "Лавандовый совёнок с золотистыми глазами.",
+      "material": "PLA",
+      "price": "790 ₽",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
+    },
+    {
+      "id": 9209,
+      "image": "images/studio-rover.png",
+      "name": "Луноход Искатель",
+      "category": "decor",
+      "description": "Оранжевый луноход на широких колёсах.",
+      "material": "PLA",
+      "price": "1450 ₽",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
+    },
+    {
+      "id": 9210,
+      "image": "images/studio-panda.png",
+      "name": "Красная панда Ириска",
+      "category": "decor",
+      "description": "Рыжая панда обнимает свой полосатый хвост.",
+      "material": "PLA",
+      "price": "980 ₽",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
+    },
+    {
+      "id": 9211,
+      "image": "images/studio-duck.png",
+      "name": "Утёнок в сапожках",
+      "category": "decor",
+      "description": "Солнечный утёнок в голубых резиновых сапожках.",
+      "material": "PLA",
       "price": "750 ₽",
-      "description": "Фиолетовый осьминог с подвижными щупальцами.",
-      "material": "PLA",
-      "category": "decor",
-      "image": "images/sample-octopus.png"
-    },
-    {
-      "id": 105,
-      "name": "Робот Бип",
-      "price": "1 100 ₽",
-      "description": "Бирюзовый робот для рабочего стола.",
-      "material": "PLA",
-      "category": "decor",
-      "image": "images/sample-robot.png"
-    },
-    {
-      "id": 106,
-      "name": "Приводная шестерня",
-      "price": "450 ₽",
-      "description": "Зубчатое колесо для макета редуктора.",
-      "material": "PETG",
-      "category": "techno",
-      "image": "images/sample-gear.png"
-    },
-    {
-      "id": 107,
-      "name": "Угловой кронштейн",
-      "price": "350 ₽",
-      "description": "Уголок с ребром жёсткости и отверстиями под крепёж.",
-      "material": "PETG",
-      "category": "techno",
-      "image": "images/sample-bracket.png"
-    },
-    {
-      "id": 108,
-      "name": "Держатель кабелей",
-      "price": "250 ₽",
-      "description": "Настольный органайзер для пяти проводов.",
-      "material": "PETG",
-      "category": "techno",
-      "image": "images/sample-cable.png"
-    },
-    {
-      "id": 109,
-      "name": "Ручка регулятора",
-      "price": "300 ₽",
-      "description": "Рифлёная ручка с белой меткой.",
-      "material": "PETG",
-      "category": "techno",
-      "image": "images/sample-knob.png"
-    },
-    {
-      "id": 110,
-      "name": "Переходник воздуховода",
-      "price": "550 ₽",
-      "description": "Переход между двумя круглыми каналами.",
-      "material": "PETG",
-      "category": "techno",
-      "image": "images/sample-adapter.png"
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
     }
   ]
 }
