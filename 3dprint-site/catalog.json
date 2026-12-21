@@ -109,6 +109,16 @@
       "price": "750 ₽",
       "stock_status": "made_to_order",
       "lead_time": "Срок уточняется"
+    },
+    {
+      "category": "decor",
+      "id": 1797838256226,
+      "name": "Черепашка Лагуна",
+      "description": "Морская \"чипи\"",
+      "price": "1300 ₽",
+      "lead_time": "Срок уточняется",
+      "stock_status": "made_to_order",
+      "image": "images/showcase/card-1797838256226-5f8f3e2ab78ba726.png"
     }
   ]
 }
