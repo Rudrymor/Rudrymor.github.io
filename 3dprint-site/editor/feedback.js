@@ -30,7 +30,7 @@
    const supplied = typeof publicationTarget === 'undefined' ? null : publicationTarget;
    const work = supplied?.work || JSON.parse(prepared).items.at(-1);
    if (!work) throw Error();
-   target = {work, action: supplied?.action || 'add'};
+   target = {work, file:supplied?.file||'mobile.json', action: supplied?.action || 'add'};
   } catch {
    status('Не удалось открыть карточку. Вернитесь к работам и повторите.');
    return;
@@ -55,6 +55,7 @@
   byId('confirm-help').hidden = false;
   byId('confirm-help').open = false;
   byId('copy').textContent = '1. Скопировать список';
+  byId('edit-file').title='Открыть '+target.file+' в GitHub для подтверждения';
   byId('verify').hidden = false;
   byId('verify').disabled = false;
   byId('visit').hidden = true;
@@ -68,13 +69,14 @@
   stop();
   document.querySelector('main').classList.remove('confirming');
   byId('tabs').classList.remove('confirming');
-  byId('card').hidden = false;
+  byId('card').hidden = !!currentWork;
  }
 
  new MutationObserver(() => confirm.hidden ? close() : open()).observe(confirm, {attributes:true, attributeFilter:['hidden']});
  byId('back-work').onclick = () => {
+  if(complete){history.replaceState(null,'',category==='decor'?'#toys':'#parts');location.reload();return}
   reset();
-  byId('save').focus();
+  byId(currentWork?'visibility':'save').focus();
  };
 
  function schedule() {
@@ -98,7 +100,7 @@
   byId('verify').disabled = true;
   status('Проверяю витрину…');
   try {
-   const path = new URL('../mobile.json', location.href);
+   const path = new URL('../'+target.file, location.href);
    path.searchParams.set('check', Date.now());
    const response = await fetch(path, {cache:'no-store', credentials:'omit'});
    if (!response.ok) throw Error();
@@ -141,7 +143,7 @@
  byId('verify').onclick = verify;
  byId('edit-file').addEventListener('click', () => {pending = true; schedule();});
  byId('upload-file').addEventListener('click', () => {pending = true; schedule();});
- byId('refresh-list').onclick = () => location.reload();
+ byId('refresh-list').onclick = () => byId('back-work').click();
  document.addEventListener('visibilitychange', () => {
   if (!document.hidden && pending && !complete) verify();
  });

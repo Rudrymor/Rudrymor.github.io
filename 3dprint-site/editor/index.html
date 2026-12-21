@@ -17,11 +17,28 @@ main.confirming{display:block}main.confirming aside,#tabs.confirming{display:non
 #confirm-help{font-size:14px;color:#bbd1d2;margin:14px 0 0}#confirm-help summary{cursor:pointer;padding:7px 0}#confirm-help ol{padding-left:22px}
 #download,#upload-file{padding:4px 8px}#confirm-help a{margin-top:5px}
 @media(max-width:420px){.confirm-product{grid-template-columns:112px minmax(0,1fr);gap:10px}.confirm-head h2{font-size:17px}.confirm-actions{grid-template-columns:1fr}.confirm-head button{padding:10px}}
+#rail button{display:block;width:100%;padding:4px;background:transparent;border:2px solid transparent;overflow-wrap:anywhere}
+#rail button[aria-pressed=true]{border-color:#78dfca;color:#cefff5;background:#203d40}
+#rail button span{display:block;padding:6px 0;font-size:14px}
+#rail button small{display:block;color:#ffcb8c;padding-bottom:5px}
+#rail .off img{opacity:.55}
+#manage{margin:0;overflow-wrap:anywhere}
+#manage h2{margin:0}#manage header{gap:8px}#manage header button{flex:none}
+#work-image{max-height:240px;background:#0d191c;margin:12px auto}
+#work-text{white-space:pre-wrap}#work-price{color:#78dfca}
+#manage footer{display:flex;flex-wrap:wrap;gap:10px}#manage footer button{flex:1;min-height:46px;white-space:nowrap;padding:10px}
+#delete-work{color:#ffb4a9;border-color:#805451}
+#manage[hidden],main.confirming #manage{display:none}
+@media(max-width:670px){#work-image{max-height:174px}#manage header button{font-size:14px;padding:10px}#manage footer button{font-size:15px}}
 </style>
 <nav><strong>3DArtStudio</strong><a href="../" title="Перейти на главную страницу сайта">Открыть сайт ↗</a></nav>
 <div id="tabs"><button id="toys" title="Показать работы категории игрушек">Игрушки</button><button id="parts" title="Показать работы категории деталей">Детали</button></div>
 <main><aside><h2 id="count">Мои работы</h2><div id="rail"></div></aside>
-<div><form id="card"><header><b>Новая работа</b><button type="button" id="sample" title="Заполнить карточку готовым образцом" disabled>Образец</button></header>
+<div><section id="manage" hidden>
+<header><h2 id="work-name"></h2><button id="new-work" title="Вернуться к форме добавления">＋ Новая работа</button></header>
+<img id="work-image" alt=""><b id="work-price"></b><p id="work-text"></p>
+<footer><button id="visibility" class="primary"></button><button id="delete-work" title="Удалить карточку из каталога после подтверждения в GitHub">Удалить с сайта</button></footer>
+</section><form id="card"><header><b>Новая работа</b><button type="button" id="sample" title="Заполнить карточку готовым образцом" disabled>Образец</button></header>
 <img id="photo" hidden alt="Ваше фото">
 <label>Выбрать своё фото<input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
 <label>Название<input id="title" maxlength="100" required></label>
@@ -35,11 +52,11 @@ main.confirming{display:block}main.confirming aside,#tabs.confirming{display:non
 <div class="confirm-product"><img id="confirm-photo" alt="Фото для публикации"><div><h3 id="confirm-name"></h3><span id="confirm-category"></span><p id="confirm-price"></p><p id="confirm-desc"></p></div></div>
 <div class="confirm-actions" id="confirm-actions"><button id="copy" type="button" class="primary" title="Копирует обновлённый список работ для вставки в GitHub">1. Скопировать список</button>
 <a id="edit-file" href="https://github.com/Rudrymor/Rudrymor.github.io/edit/main/3dprint-site/mobile.json" target="_blank" rel="noopener noreferrer" title="Открывает GitHub, где владелец сайта сам подтверждает изменение">2. Открыть GitHub ↗</a></div>
-<details id="confirm-help"><summary>Как подтвердить публикацию?</summary>
-<ol><li>Скопируйте список кнопкой выше и откройте GitHub.</li><li>Войдите под своей учётной записью, выделите весь текст файла mobile.json и вставьте скопированный список.</li><li>Нажмите Commit changes и подтвердите изменение. Вернитесь сюда, чтобы проверить публикацию.</li></ol>
+<details id="confirm-help"><summary>Как подтвердить изменение?</summary>
+<ol><li>Скопируйте список кнопкой выше и откройте GitHub.</li><li>Войдите под своей учётной записью, выделите весь текст файла <b id="filename">mobile.json</b> и вставьте скопированный список.</li><li>Нажмите Commit changes и подтвердите изменение. Вернитесь сюда для проверки. Если файл за это время изменился, обновите редактор и начните заново.</li></ol>
 <p>Если вставить не получается, <a id="download" download="mobile.json" title="Скачать обновлённый файл каталога">скачайте файл</a> и <a id="upload-file" href="https://github.com/Rudrymor/Rudrymor.github.io/upload/main/3dprint-site" target="_blank" rel="noopener noreferrer" title="Загрузить mobile.json в GitHub под тем же именем">загрузите на GitHub</a> под тем же именем.</p></details>
 <p id="publish-status" role="status" aria-live="polite"></p>
 <button id="verify" type="button" title="Проверяет, доступны ли работа и её фото на сайте">Проверить публикацию</button>
 <a id="visit" href="../order.html#toys" target="_blank" rel="noopener noreferrer" hidden title="Открывает опубликованную работу на витрине">Открыть на сайте ↗</a>
 <button id="refresh-list" type="button" hidden title="Обновить список работ после публикации">Обновить список работ</button></section></div></main>
-<script src="add.js"></script><script src="feedback.js"></script></html>
+<script src="add.js?v=4"></script><script src="feedback.js?v=4"></script></html>
