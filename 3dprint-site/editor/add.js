@@ -24,14 +24,14 @@ function show(cat){
  $('parts').setAttribute('aria-pressed',!toys);
  $('pricing').hidden=!toys;$('price').disabled=!toys;
  $('visit').href='../order.html#'+(toys?'toys':'parts');
- const list=items.filter(i=>i.category===cat);
+ const list=items.filter(i=>i.category===cat && i.hidden!==true);
  $('count').textContent='Мои работы · '+list.length;
  $('rail').replaceChildren(...list.map(i=>{
  const f=document.createElement('figure'),pic=new Image(),caption=document.createElement('figcaption');
  pic.src=i.preview||'../'+i.image;pic.alt='';caption.textContent=i.name;f.append(pic,caption);return f;
  }));
  const sample=samples.find(i=>i.category===cat);
- $('sample').hidden=items.some(i=>i.id===sample.id||i.name===sample.name);
+ $('sample').hidden=!sample||items.some(i=>i.id===sample.id||i.name===sample.name||(sample.id===9212&&i.id===1797838256226));
  $('sample').textContent=toys?'Черепашка':'Шкив';
  $('sample').onclick=()=>{
  reset();version++;$('file').value='';setPhoto(sample);$('title').value=sample.name;
@@ -62,7 +62,7 @@ $('card').onsubmit=async e=>{
  const [base,latest]=await Promise.all([get('../catalog.json'),get('../mobile.json')]);
  if(n!==version)return;
  if(JSON.stringify(latest.items)!==JSON.stringify(mobile))throw Error('Список изменился. Обновите страницу.');
- if([...base.items,...mobile].some(i=>i.id===work.id||i.name.toLowerCase()===name.toLowerCase()))throw Error('Такая работа уже есть на сайте.');
+ if([...base.items,...mobile].some(i=>i.id===work.id||(work.id===9212&&i.id===1797838256226)||i.name.toLowerCase()===name.toLowerCase()))throw Error('Такая работа уже есть на сайте.');
  prepared=JSON.stringify({items:[...mobile,work]},null,2);
  const blob=new Blob([prepared],{type:'application/json'});
  if(blob.size>5000000)throw Error('Список слишком большой. Добавьте работу через компьютер.');

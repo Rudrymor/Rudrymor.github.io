@@ -77,7 +77,7 @@ window.renderStudioRails = (items) => {
   const model = query.get('model');
   for (const item of items) {
     const name = text(item?.name, 200);
-    if (!name) continue;
+    if (!name || item.hidden === true) continue;
     if (item.category === 'decor') {
       const el = card(item, true, name);
       toys.push(el);
@@ -85,29 +85,52 @@ window.renderStudioRails = (items) => {
     }
     if (item.category === 'techno') parts.push(card(item, false, name));
   }
+  toyRail.replaceChildren(...toys);
+  partRail.replaceChildren(...parts);
+  toyRail.closest('.belt').querySelectorAll('.arrow').forEach(button => { button.disabled = !toys.length; });
+  partRail.closest('.belt').querySelectorAll('.arrow').forEach(button => { button.disabled = !parts.length; });
   if (toys.length) {
-    toyRail.replaceChildren(...toys);
     document.querySelector('#price + small').textContent = '　Каталог';
     choose(linkedToys.length === 1 ? linkedToys[0] : toys.find(el => el.querySelector('b').textContent === model) || toys[0]);
     // The selected image may have been requested before an absent file was detected.
     const photo = document.querySelector('#photo');
     photo.addEventListener('error', () => { if (photo.src !== noPhoto) photo.src = noPhoto; });
   } else {
-    document.querySelector('#name').textContent = 'В каталоге пока нет фигурок.';
+    document.querySelector('#name').textContent = '';
+    const photo = document.querySelector('#photo');
+    photo.removeAttribute('src');
+    photo.alt = '';
+    document.querySelector('#caption').textContent = '';
+    document.querySelector('#price').textContent = '';
+    document.querySelector('#price + small').textContent = '';
     const description = document.querySelector('#toy-description');
     if (description) {
-      description.textContent = '';
-      description.hidden = true;
+      description.textContent = 'В каталоге пока нет фигурок.';
+      description.hidden = false;
     }
   }
-  partRail.replaceChildren(...parts);
 };
 
-(async()=>{
- const get=async path=>{const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error(path);return (await r.json()).items};
- const [base,extra]=await Promise.all([get('catalog.json').catch(()=>null),get('mobile.json').catch(()=>[])]);
- const items=Array.isArray(base)?base:[{"id": 9201, "image": "images/studio-hose.png", "name": "Переходник для шланга", "category": "techno", "description": "Ступенчатый переходник для соединения шлангов разного диаметра.", "material": "PETG", "price": "", "stock_status": "made_to_order", "lead_time": "Срок уточняется"}, {"id": 9202, "image": "images/studio-guard.png", "name": "Решётка вентилятора", "category": "techno", "description": "Кольцевая решётка с четырьмя точками крепления.", "material": "PETG", "price": "", "stock_status": "made_to_order", "lead_time": "Срок уточняется"}, {"id": 9203, "image": "images/studio-case.png", "name": "Корпус для электроники", "category": "techno", "description": "Съёмная крышка и боковые вентиляционные прорези.", "material": "PETG", "price": "", "stock_status": "made_to_order", "lead_time": "Срок уточняется"}, {"id": 9204, "image": "images/studio-bits.png", "name": "Органайзер для бит", "category": "techno", "description": "Настольная подставка с шестигранными гнёздами.", "material": "PETG", "price": "", "stock_status": "made_to_order", "lead_time": "Срок уточняется"}, {"id": 9205, "image": "images/studio-block.png", "name": "Призма для заготовок", "category": "techno", "description": "Опора с V-образным пазом для круглых заготовок.", "material": "PETG", "price": "", "stock_status": "made_to_order", "lead_time": "Срок уточняется"}, {"id": 9207, "image": "images/studio-dino.png", "name": "Стегозавр Мята", "category": "decor", "description": "Мятный динозаврик с подвижным хвостом и коралловыми пластинами.", "material": "PLA", "price": "1250 ₽", "stock_status": "made_to_order", "lead_time": "Срок уточняется"}, {"id": 9208, "image": "images/studio-owl.png", "name": "Совёнок Луна", "category": "decor", "description": "Лавандовый совёнок с золотистыми глазами.", "material": "PLA", "price": "790 ₽", "stock_status": "made_to_order", "lead_time": "Срок уточняется"}, {"id": 9209, "image": "images/studio-rover.png", "name": "Луноход Искатель", "category": "decor", "description": "Оранжевый луноход на широких колёсах.", "material": "PLA", "price": "1450 ₽", "stock_status": "made_to_order", "lead_time": "Срок уточняется"}, {"id": 9210, "image": "images/studio-panda.png", "name": "Красная панда Ириска", "category": "decor", "description": "Рыжая панда обнимает свой полосатый хвост.", "material": "PLA", "price": "980 ₽", "stock_status": "made_to_order", "lead_time": "Срок уточняется"}, {"id": 9211, "image": "images/studio-duck.png", "name": "Утёнок в сапожках", "category": "decor", "description": "Солнечный утёнок в голубых резиновых сапожках.", "material": "PLA", "price": "750 ₽", "stock_status": "made_to_order", "lead_time": "Срок уточняется"}];
- const ids=new Set(items.map(i=>i.id));
- if(Array.isArray(extra))for(const item of extra)if(item && Number.isSafeInteger(item.id)&&!ids.has(item.id)){ids.add(item.id);items.push(item)}
- window.renderStudioRails(items);
+(async () => {
+  const get = async path => {
+    const response = await fetch(path, { cache: 'no-store' });
+    if (!response.ok) throw Error(path);
+    const { items } = await response.json();
+    if (!Array.isArray(items)) throw Error(path);
+    return items;
+  };
+  try {
+    const [base, extra] = await Promise.all([get('catalog.json'), get('mobile.json')]);
+    const items = [...base];
+    const ids = new Set(base.map(item => item?.id));
+    for (const item of extra) {
+      if (!item || !Number.isSafeInteger(item.id) || ids.has(item.id)) continue;
+      ids.add(item.id);
+      items.push(item);
+    }
+    window.renderStudioRails(items);
+  } catch {
+    window.renderStudioRails([]);
+    document.querySelector('#toy-description').textContent = 'Не удалось загрузить каталог. Обновите страницу.';
+  }
 })();
