@@ -46,6 +46,7 @@ window.renderStudioRails = (items) => {
       el.type = 'button';
       el.className = 'model';
       el.dataset.price = lines[0];
+      el.dataset.description = text(item.description, 1000);
       el.setAttribute('aria-pressed', 'false');
       el.addEventListener('click', () => choose(el));
     }
@@ -91,7 +92,14 @@ window.renderStudioRails = (items) => {
     // The selected image may have been requested before an absent file was detected.
     const photo = document.querySelector('#photo');
     photo.addEventListener('error', () => { if (photo.src !== noPhoto) photo.src = noPhoto; });
-  } else document.querySelector('#name').textContent = 'В каталоге пока нет фигурок.';
+  } else {
+    document.querySelector('#name').textContent = 'В каталоге пока нет фигурок.';
+    const description = document.querySelector('#toy-description');
+    if (description) {
+      description.textContent = '';
+      description.hidden = true;
+    }
+  }
   partRail.replaceChildren(...parts);
 };
 
