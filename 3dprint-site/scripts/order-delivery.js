@@ -21,7 +21,8 @@
       script.onerror = fail;
       script.onload = () => {
         if (!window.turnstile) return fail();
-        window.turnstile.ready(() => { clearTimeout(timeout); resolve(window.turnstile); });
+        clearTimeout(timeout);
+        resolve(window.turnstile);
       };
       document.head.append(script);
     });
