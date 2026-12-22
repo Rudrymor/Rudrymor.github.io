@@ -40,9 +40,11 @@ window.renderStudioRails = (items, { complete = true } = {}) => {
     const image = document.createElement('img');
     const price = isToy ? priceFor(item) : '';
     const photo = (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(item.preview) ? item.preview : imagePath(item.image));
-    const mobileSource = matchMedia('(max-width:680px)').matches &&
+    // Only the original studio files have a matching optimized preview.
+    const hasPreview =
       /^images\/studio-(bits|block|case|dino|duck|guard|hose|owl|panda|pulley|rover|turtle)\.png$/.test(photo);
-    const sources = mobileSource ? [photo.replace(/\.png$/, '.webp'), photo] : [photo];
+    if (hasPreview && !isToy) image.dataset.original = photo;
+    const sources = hasPreview ? [photo.replace(/\.png$/, '.webp'), photo] : [photo];
     image.alt = '';
     const frame = document.createElement('span');
     frame.className = isToy ? 'toy-frame' : 'photo-frame';
