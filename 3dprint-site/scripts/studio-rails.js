@@ -90,7 +90,7 @@ window.renderStudioRails = (items) => {
   toyRail.closest('.belt').querySelectorAll('.arrow').forEach(button => { button.disabled = !toys.length; });
   partRail.closest('.belt').querySelectorAll('.arrow').forEach(button => { button.disabled = !parts.length; });
   if (toys.length) {
-    document.querySelector('#price + small').textContent = '　Каталог';
+    document.querySelector('#price + small').textContent = window.StudioSiteSettings?.text('order.toys.priceNote', '　Каталог') ?? '　Каталог';
     choose(linkedToys.length === 1 ? linkedToys[0] : toys.find(el => el.querySelector('b').textContent === model) || toys[0]);
     // The selected image may have been requested before an absent file was detected.
     const photo = document.querySelector('#photo');
