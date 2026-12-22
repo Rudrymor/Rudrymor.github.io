@@ -1,1 +1,15 @@
-{"items":[]}
+{
+  "items": [
+    {
+      "id": 9212,
+      "category": "decor",
+      "name": "Черепашка Лагуна",
+      "description": "Бирюзовая морская черепашка с рельефным панцирем.",
+      "price": "890 ₽",
+      "image": "images/studio-turtle.png",
+      "material": "PLA",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
+    }
+  ]
+}
