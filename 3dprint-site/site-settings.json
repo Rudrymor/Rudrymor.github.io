@@ -1,1 +1,10 @@
-{"schemaVersion":1,"texts":{},"requests":{"paused":false,"reason":""}}
+{
+  "schemaVersion": 1,
+  "texts": {
+    "order.toys.formTitle": "Заказ фигурки"
+  },
+  "requests": {
+    "paused": false,
+    "reason": ""
+  }
+}
