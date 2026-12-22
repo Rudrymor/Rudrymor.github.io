@@ -190,7 +190,7 @@
   const preview = working ? null : new URLSearchParams(location.search).get(previewKey);
   const isLoopback = /^https?:$/.test(location.protocol) && /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
   const isPreview = isLoopback && /^[a-f0-9]{32}$/.test(preview || '');
-  const page = location.pathname.endsWith('/works.html') ? 'works' : /\/order\.html$/.test(location.pathname) ? 'order' : 'home';
+  const page = /\/works(?:\.html)?\/?$/.test(location.pathname) ? 'works' : /\/order(?:\.html)?\/?$/.test(location.pathname) ? 'order' : 'home';
   const isLocalFile = location.protocol === 'file:';
   let settings = blank(), status = '', settled = false;
 
