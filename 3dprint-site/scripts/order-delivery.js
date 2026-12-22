@@ -133,7 +133,7 @@
       };
     }
     // Fetch anti-bot code in advance on the public order page only. Failed loading can be retried on submit.
-    loadTurnstile().catch(() => {});
+    loadTurnstile().catch(() => setTimeout(() => loadTurnstile().catch(() => {}), 800));
   }
   init().catch(() => {});
 })();

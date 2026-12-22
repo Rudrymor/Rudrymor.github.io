@@ -376,12 +376,20 @@
       if (isLocalFile && !visual) settings = normalize(JSON.parse(localStorage.getItem('3dartstudio.pages.v1') || 'null') || blank());
       else if (isPreview) settings = await previewSettings();
       else if (/^https?:$/.test(location.protocol)) {
-        const response = await fetch(new URL('site-settings.json', location.href), {
-          cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(2500),
-        });
-        if (response.ok && /\bapplication\/json\b/i.test(response.headers.get('Content-Type') || '')) {
-          settings = normalize(await response.json());
-          available = true;
+        const waits = location.pathname.endsWith('/order.html') ? [3000, 5500, 8500] : [2500];
+        for (const timeout of waits) {
+          try {
+            const response = await fetch(new URL('site-settings.json', location.href), {
+              cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(timeout),
+            });
+            if (response.ok && /\bapplication\/json\b/i.test(response.headers.get('Content-Type') || '')) {
+              const data = await response.json();
+              settings = normalize(data);
+              available = typeof data?.requests?.paused === 'boolean';
+              break;
+            }
+            if (response.status < 500) break;
+          } catch { /* Retry only the read-only settings request. */ }
         }
       }
     } catch {
