@@ -1,8 +1,6 @@
 {
   "schemaVersion": 1,
-  "texts": {
-    "order.toys.formTitle": "Заказ фигурки"
-  },
+  "texts": {},
   "requests": {
     "paused": false,
     "reason": ""
