@@ -203,6 +203,7 @@
 #part-view button{position:absolute;top:8px;right:8px;border-radius:50%;border:1px solid #fff5;background:#171311dd;color:white;width:44px;height:44px;font:26px/1 system-ui;padding:0;cursor:pointer}
 html:has(#part-view[open]){overflow:hidden}
 @media(max-width:680px){
+ #parts .hero article{cursor:default}
  #parts .hero .rail{gap:0;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;overflow-x:auto}
  #parts .hero .rail article{flex:0 0 100%;width:100%;margin:0;scroll-snap-align:center;scroll-snap-stop:always}
  #parts .hero .belt{grid-template-columns:32px minmax(0,1fr) 32px}
@@ -221,10 +222,12 @@ html:has(#part-view[open]){overflow:hidden}
  const rail=document.querySelector('#parts .rail'),box=document.getElementById('part-view');
  const compact=matchMedia('(max-width:680px)');
  const prepare=()=>{for(const card of rail.children){
+    if(compact.matches){for(const attr of ['tabindex','role','aria-haspopup','aria-label'])card.removeAttribute(attr);continue}
     card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-haspopup','dialog');
     card.setAttribute('aria-label','Увеличить · '+card.querySelector('b').textContent);
  }};
  new MutationObserver(prepare).observe(rail,{childList:true});prepare();
+ compact.addEventListener('change',()=>{prepare();if(compact.matches&&box.open)box.close()});
  document.querySelectorAll('#parts .arrow').forEach((arrow,i)=>{
     const original=arrow.onclick;
     arrow.onclick=e=>{
@@ -233,10 +236,10 @@ html:has(#part-view[open]){overflow:hidden}
     };
  });
  rail.addEventListener('keydown',e=>{
-   if((e.key==='Enter'||e.key===' ')&&e.target.matches('article')){e.preventDefault();e.target.click()}
+   if(!compact.matches&&(e.key==='Enter'||e.key===' ')&&e.target.matches('article')){e.preventDefault();e.target.click()}
  });
  rail.addEventListener('click',e=>{
-   const card=e.target.closest('article');if(!card||box.open)return;
+   const card=e.target.closest('article');if(compact.matches||!card||box.open)return;
    box.querySelector('img').src=card.querySelector('img').src;
    box.querySelector('p').textContent=card.querySelector('b').textContent;
    box.showModal();
