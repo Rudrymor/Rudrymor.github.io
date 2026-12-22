@@ -108,8 +108,7 @@
       "material": "PLA",
       "price": "750 ₽",
       "stock_status": "made_to_order",
-      "lead_time": "Срок уточняется",
-      "hidden": true
+      "lead_time": "Срок уточняется"
     }
   ]
 }
