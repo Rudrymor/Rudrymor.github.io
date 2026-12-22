@@ -192,7 +192,7 @@
   const isPreview = isLoopback && /^[a-f0-9]{32}$/.test(preview || '');
   const page = /\/works(?:\.html)?\/?$/.test(location.pathname) ? 'works' : /\/order(?:\.html)?\/?$/.test(location.pathname) ? 'order' : 'home';
   const isLocalFile = location.protocol === 'file:';
-  let settings = blank(), status = '', settled = false;
+  let settings = blank(), status = '', settled = false, available = false;
 
   function text(key, fallback, args = {}) {
     return (settings.texts[key] ?? fallback).replace(/\{([a-zA-Z]+)\}/g, (original, name) =>
@@ -379,7 +379,10 @@
         const response = await fetch(new URL('site-settings.json', location.href), {
           cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(2500),
         });
-        if (response.ok && /\bapplication\/json\b/i.test(response.headers.get('Content-Type') || '')) settings = normalize(await response.json());
+        if (response.ok && /\bapplication\/json\b/i.test(response.headers.get('Content-Type') || '')) {
+          settings = normalize(await response.json());
+          available = true;
+        }
       }
     } catch {
       if (isPreview) status = 'Локальный предпросмотр: настройки не получены. Откройте страницу из редактора заново.';
@@ -389,7 +392,7 @@
     settled = true;
   }
   window.StudioSiteSettings = {
-    ready: load(), get settled() { return settled; },
+    ready: load(), get settled() { return settled; }, get available() { return available; },
     get pausedReason() { return settings.requests.paused ? settings.requests.reason : ''; },
     get isPreview() { return isPreview; }, text,
   };
