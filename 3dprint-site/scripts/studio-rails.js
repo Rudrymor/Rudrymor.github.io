@@ -1,6 +1,8 @@
 // Local catalog and editor preview.
-window.renderStudioRails = (items) => {
-  'use strict';
+const studioRailCards = new WeakMap();
+let studioPreviewBound = false;
+let studioSelectionBound = false, studioUserSelectedToy = false, studioAutomaticToy = null;
+window.renderStudioRails = (items, { complete = true } = {}) => {
 
   const noPhoto = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"%3E%3Crect width="160" height="100" rx="8" fill="%23211e1a"/%3E%3Cpath d="M59 40h11l5-6h10l5 6h11v24H59z" fill="none" stroke="%23927a65" stroke-width="2"/%3E%3Ccircle cx="80" cy="52" r="7" fill="none" stroke="%23927a65" stroke-width="2"/%3E%3C/svg%3E';
   const text = (value, limit = 100) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
@@ -10,6 +12,13 @@ window.renderStudioRails = (items) => {
   const bundle = owner || published || mode === 'bundle';
   const toyRail = document.querySelector('#toys .rail');
   const partRail = document.querySelector('#parts .rail');
+  if (!studioSelectionBound) {
+    studioSelectionBound = true;
+    new MutationObserver(() => {
+      const current = toyRail.querySelector('.model[aria-pressed="true"]');
+      if (current && current !== studioAutomaticToy) studioUserSelectedToy = true;
+    }).observe(toyRail, { attributes: true, attributeFilter: ['aria-pressed'], subtree: true });
+  }
 
   function imagePath(value) {
     // Do not request catalog URLs, redirects, app routes, or data URLs.
@@ -24,15 +33,84 @@ window.renderStudioRails = (items) => {
   }
 
   function card(item, isToy, name) {
+    if (studioRailCards.has(item)) return studioRailCards.get(item);
     const el = document.createElement(isToy ? 'button' : 'article');
     const title = document.createElement('b');
     const details = document.createElement('div');
     const image = document.createElement('img');
     const price = isToy ? priceFor(item) : '';
     const photo = (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(item.preview) ? item.preview : imagePath(item.image));
+    const mobileSource = matchMedia('(max-width:680px)').matches &&
+      /^images\/studio-(bits|block|case|dino|duck|guard|hose|owl|panda|pulley|rover|turtle)\.png$/.test(photo);
+    const sources = mobileSource ? [photo.replace(/\.png$/, '.webp'), photo] : [photo];
     image.alt = '';
-    image.src = photo || noPhoto;
-    image.addEventListener('error', () => { image.src = noPhoto; }, { once: true });
+    const frame = document.createElement('span');
+    frame.className = isToy ? 'toy-frame' : 'photo-frame';
+    const retryLabel = document.createElement('span');
+    retryLabel.textContent = 'Повторить фото';
+    retryLabel.hidden = true;
+    retryLabel.style.cssText = 'position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:1;background:#192126e8;color:#fff;border:1px solid #fff4;border-radius:8px;padding:7px 10px;font-size:12px;white-space:nowrap;cursor:pointer';
+    frame.append(image, retryLabel);
+    let sourceIndex = 0, attempt = 0, timer, failed = false, usingFallback = false;
+    const backdrop = () => frame.style.setProperty(isToy ? '--toy-photo' : '--photo-url', 'url(' + JSON.stringify(image.src) + ')');
+    const syncPreview = () => {
+      if (isToy && el.isConnected && toyRail.contains(el) && el.getAttribute('aria-pressed') === 'true') {
+        document.querySelector('#photo').src = image.src;
+      }
+    };
+    function request() {
+      usingFallback = false;
+      const source = sources[sourceIndex];
+      image.src = attempt && !source.startsWith('data:')
+        ? source + '?retry=' + Date.now() : source;
+      backdrop();
+      clearTimeout(timer);
+      timer = setTimeout(onFailure, 12000);
+    }
+    function onFailure() {
+      if (usingFallback || failed) return;
+      clearTimeout(timer);
+      if (sources[sourceIndex] && !sources[sourceIndex].startsWith('data:') && attempt < 2) {
+        attempt++;
+        timer = setTimeout(request, attempt * 650);
+      } else if (sourceIndex + 1 < sources.length) {
+        sourceIndex++;
+        attempt = 0;
+        timer = setTimeout(request, 300);
+      } else {
+        failed = true;
+        usingFallback = true;
+        retryLabel.hidden = false;
+        image.src = noPhoto;
+        backdrop();
+        syncPreview();
+      }
+    }
+    function retry() {
+      if (!failed) return;
+      failed = false;
+      retryLabel.hidden = true;
+      sourceIndex = attempt = 0;
+      request();
+    }
+    image.addEventListener('load', () => {
+      clearTimeout(timer);
+      backdrop();
+      syncPreview();
+    });
+    image.addEventListener('error', onFailure);
+    if (photo) request();
+    else {
+      usingFallback = true;
+      image.src = noPhoto;
+      backdrop();
+    }
+    if (!isToy) el.addEventListener('click', event => {
+      if (failed) {
+        event.stopPropagation();
+        retry();
+      }
+    });
     title.textContent = name;
     details.append(title);
     const lines = isToy ? [price || 'Цена по запросу']
@@ -48,30 +126,23 @@ window.renderStudioRails = (items) => {
       el.dataset.price = lines[0];
       el.dataset.description = text(item.description, 1000);
       el.setAttribute('aria-pressed', 'false');
-      el.addEventListener('click', () => choose(el));
+      el.addEventListener('click', () => { studioUserSelectedToy = true; retry(); choose(el); });
     }
     if (Number.isSafeInteger(item.id)) el.dataset.productId = String(item.id);
-    if (isToy) {
-      const frame = document.createElement('span');
-      frame.className = 'toy-frame';
-      const backdrop = () => frame.style.setProperty('--toy-photo', 'url(' + JSON.stringify(image.src) + ')');
-      backdrop();
-      image.addEventListener('error', backdrop, { once: true });
-      frame.append(image);
-      el.append(frame, details);
-    } else {
-      const frame = document.createElement('span');
-      frame.className = 'photo-frame';
-      const backdrop = () => frame.style.setProperty('--photo-url', `url(${JSON.stringify(image.src)})`);
-      backdrop();
-      image.addEventListener('error', backdrop, { once: true });
-      frame.append(image);
-      el.append(frame, details);
-    }
+    el.append(frame, details);
+    studioRailCards.set(item, el);
     return el;
   }
 
   const toys = [], parts = [], linkedToys = [];
+  const previousToy = toyRail.querySelector('.model[aria-pressed="true"]');
+  const previousParts = [...partRail.children];
+  const railBox = partRail.getBoundingClientRect();
+  const previousPart = previousParts.reduce((best, el) => {
+    const rect = el.getBoundingClientRect();
+    const distance = Math.abs(rect.left + rect.width / 2 - railBox.left - railBox.width / 2);
+    return !best || distance < best.distance ? { el, distance } : best;
+  }, null)?.el;
   const query = new URLSearchParams(location.search);
   const product = query.get('product_id');
   const model = query.get('model');
@@ -87,15 +158,27 @@ window.renderStudioRails = (items) => {
   }
   toyRail.replaceChildren(...toys);
   partRail.replaceChildren(...parts);
+  if (previousPart && parts.includes(previousPart) && matchMedia('(max-width:680px)').matches) {
+    partRail.scrollLeft = parts.indexOf(previousPart) * partRail.clientWidth;
+  }
   toyRail.closest('.belt').querySelectorAll('.arrow').forEach(button => { button.disabled = !toys.length; });
   partRail.closest('.belt').querySelectorAll('.arrow').forEach(button => { button.disabled = !parts.length; });
   if (toys.length) {
     document.querySelector('#price + small').textContent = window.StudioSiteSettings?.text('order.toys.priceNote', '　Каталог') ?? '　Каталог';
-    choose(linkedToys.length === 1 ? linkedToys[0] : toys.find(el => el.querySelector('b').textContent === model) || toys[0]);
-    // The selected image may have been requested before an absent file was detected.
+    const linked = linkedToys.length === 1 ? linkedToys[0] : toys.find(el => el.querySelector('b').textContent === model);
+    if (previousToy && previousToy !== studioAutomaticToy) studioUserSelectedToy = true;
+    const remembered = toys.includes(previousToy) ? previousToy :
+      (previousToy?.dataset.productId ? toys.find(el => el.dataset.productId === previousToy.dataset.productId) : null);
+    studioAutomaticToy = (!studioUserSelectedToy && linked) || remembered || linked || toys[0];
+    choose(studioAutomaticToy);
+    // Selection may start before its image finishes retrying; the rail updates this preview on load.
     const photo = document.querySelector('#photo');
-    photo.addEventListener('error', () => { if (photo.src !== noPhoto) photo.src = noPhoto; });
+    if (!studioPreviewBound) {
+      studioPreviewBound = true;
+      photo.addEventListener('error', () => { if (photo.getAttribute('src') !== noPhoto) photo.src = noPhoto; });
+    }
   } else {
+    studioAutomaticToy = null;
     document.querySelector('#name').textContent = '';
     const photo = document.querySelector('#photo');
     photo.removeAttribute('src');
@@ -105,32 +188,82 @@ window.renderStudioRails = (items) => {
     document.querySelector('#price + small').textContent = '';
     const description = document.querySelector('#toy-description');
     if (description) {
-      description.textContent = 'В каталоге пока нет фигурок.';
-      description.hidden = false;
+      description.textContent = complete ? 'В каталоге пока нет фигурок.' : '';
+      description.hidden = !complete;
     }
   }
 };
 
-(async () => {
-  const get = async path => {
-    const response = await fetch(path, { cache: 'no-store' });
-    if (!response.ok) throw Error(path);
-    const { items } = await response.json();
-    if (!Array.isArray(items)) throw Error(path);
-    return items;
-  };
-  try {
-    const [base, extra] = await Promise.all([get('catalog.json'), get('mobile.json')]);
-    const items = [...base];
-    const ids = new Set(base.map(item => item?.id));
-    for (const item of extra) {
+(() => {
+  const sources = [
+    { path: 'catalog.json', state: 'loading', items: [] },
+    { path: 'mobile.json', state: 'loading', items: [] }
+  ];
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const notices = ['#toys', '#parts'].map(selector => {
+    const node = document.createElement('div');
+    node.style.cssText = 'text-align:center;font-size:13px;margin:6px auto 12px;color:inherit';
+    const message = document.createElement('span');
+    message.setAttribute('role', 'status');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.textContent = 'Повторить загрузку';
+    retry.style.cssText = 'margin-left:8px;padding:5px 9px;border-radius:7px;font:inherit;cursor:pointer';
+    retry.addEventListener('click', () => {
+      const failed = sources.filter(source => source.state === 'error');
+      for (const source of failed) source.state = 'loading';
+      render();
+      for (const source of failed) void load(source);
+    });
+    node.append(message, retry);
+    document.querySelector(selector + ' .rail').closest('.belt').after(node);
+    return { node, message, retry };
+  });
+  async function get(path, attempt) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 9000);
+    try {
+      const response = await fetch(attempt ? path + '?retry=' + Date.now() : path, {
+        cache: 'no-store', signal: controller.signal
+      });
+      if (!response.ok) throw Error(path);
+      const { items } = await response.json();
+      if (!Array.isArray(items)) throw Error(path);
+      return items;
+    } finally { clearTimeout(timer); }
+  }
+  function render() {
+    const [base, extra] = sources;
+    const items = [...base.items];
+    const ids = new Set(base.items.map(item => item?.id));
+    for (const item of extra.items) {
       if (!item || !Number.isSafeInteger(item.id) || ids.has(item.id)) continue;
       ids.add(item.id);
       items.push(item);
     }
-    window.renderStudioRails(items);
-  } catch {
-    window.renderStudioRails([]);
-    document.querySelector('#toy-description').textContent = 'Не удалось загрузить каталог. Обновите страницу.';
+    const failed = sources.some(source => source.state === 'error');
+    const loading = sources.some(source => source.state === 'loading');
+    const complete = !failed && !loading;
+    window.renderStudioRails(items, { complete });
+    for (const { node, message, retry } of notices) {
+      node.hidden = complete;
+      message.textContent = failed ? 'Часть каталога не загрузилась.' : 'Загружаем каталог…';
+      retry.hidden = !failed;
+    }
   }
+  async function load(source) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt) await sleep(attempt * 650);
+      try {
+        source.items = await get(source.path, attempt);
+        source.state = 'ready';
+        render();
+        return;
+      } catch { /* Retry only the unavailable source. */ }
+    }
+    source.state = 'error';
+    render();
+  }
+  render();
+  for (const source of sources) void load(source);
 })();
