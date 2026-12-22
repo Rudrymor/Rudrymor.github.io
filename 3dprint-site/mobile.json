@@ -10,6 +10,17 @@
       "material": "PLA",
       "stock_status": "made_to_order",
       "lead_time": "Срок уточняется"
+    },
+    {
+      "id": 9206,
+      "category": "techno",
+      "name": "Зубчатый шкив",
+      "description": "Красный шкив с бортиками для зубчатого ремня.",
+      "price": "",
+      "image": "images/studio-pulley.png",
+      "material": "PETG",
+      "stock_status": "made_to_order",
+      "lead_time": "Срок уточняется"
     }
   ]
 }
