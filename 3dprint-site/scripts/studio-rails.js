@@ -197,14 +197,33 @@ window.renderStudioRails = (items, { complete = true } = {}) => {
 };
 
 (() => {
-  const sources = [
-    { path: 'catalog.json', state: 'loading', items: [] },
-    { path: 'mobile.json', state: 'loading', items: [] }
-  ];
+  // The page ships with the catalog from its release, so a first visit can
+  // still show products when either data request fails. Later successful
+  // requests replace that snapshot, including intentionally empty lists.
+  const snapshot = JSON.parse(document.getElementById('studio-catalog-snapshot')?.textContent || '{}');
+  const publicPage = location.origin === 'https://rudrymor.github.io' &&
+    location.pathname === '/3dprint-site/order.html';
+  const cacheKey = path => 'studio-public-catalog-v1:' + path;
+  function validItems(items) {
+    return Array.isArray(items) && items.length <= 112 &&
+      items.every(item => item && typeof item === 'object' && Number.isSafeInteger(item.id));
+  }
+  function retainedItems(path) {
+    if (publicPage) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(cacheKey(path)));
+        if (validItems(saved)) return saved;
+      } catch { /* Storage may be disabled or full. */ }
+    }
+    return validItems(snapshot[path]) ? snapshot[path] : [];
+  }
+  const sources = ['catalog.json', 'mobile.json'].map(path => ({
+    path, state: 'loading', items: retainedItems(path)
+  }));
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const notices = ['#toys', '#parts'].map(selector => {
     const node = document.createElement('div');
-    node.style.cssText = 'text-align:center;font-size:13px;margin:6px auto 12px;color:inherit';
+    node.style.cssText = 'position:relative;z-index:2;text-align:center;font-size:13px;margin:6px auto 12px;color:inherit;max-width:95%;line-height:1.5';
     const message = document.createElement('span');
     message.setAttribute('role', 'status');
     const retry = document.createElement('button');
@@ -218,7 +237,7 @@ window.renderStudioRails = (items, { complete = true } = {}) => {
       for (const source of failed) void load(source);
     });
     node.append(message, retry);
-    document.querySelector(selector + ' .rail').closest('.belt').after(node);
+    document.querySelector(selector + ' .rail').closest('.belt').parentElement.before(node);
     return { node, message, retry };
   });
   async function get(path, attempt) {
@@ -230,18 +249,22 @@ window.renderStudioRails = (items, { complete = true } = {}) => {
       });
       if (!response.ok) throw Error(path);
       const { items } = await response.json();
-      if (!Array.isArray(items)) throw Error(path);
+      if (!validItems(items)) throw Error(path);
       return items;
     } finally { clearTimeout(timer); }
   }
   function render() {
-    const [base, extra] = sources;
-    const items = [...base.items];
-    const ids = new Set(base.items.map(item => item?.id));
-    for (const item of extra.items) {
-      if (!item || !Number.isSafeInteger(item.id) || ids.has(item.id)) continue;
-      ids.add(item.id);
-      items.push(item);
+    const items = [], ids = new Set();
+    // A work can move between the computer and phone feeds. A stale record
+    // must not take precedence over a fresh record from the other feed.
+    const liveIds = new Set(sources.filter(source => source.state === 'ready')
+      .flatMap(source => source.items.map(item => item.id)));
+    for (const source of sources) {
+      for (const item of source.items) {
+        if (ids.has(item.id) || source.state !== 'ready' && liveIds.has(item.id)) continue;
+        ids.add(item.id);
+        items.push(item);
+      }
     }
     const failed = sources.some(source => source.state === 'error');
     const loading = sources.some(source => source.state === 'loading');
@@ -249,7 +272,9 @@ window.renderStudioRails = (items, { complete = true } = {}) => {
     window.renderStudioRails(items, { complete });
     for (const { node, message, retry } of notices) {
       node.hidden = complete;
-      message.textContent = failed ? 'Часть каталога не загрузилась.' : 'Загружаем каталог…';
+      message.textContent = failed
+        ? (items.length ? 'Не удалось обновить весь каталог. Показаны сохранённые данные.' : 'Каталог не загрузился.')
+        : (items.length ? 'Обновляем каталог…' : 'Загружаем каталог…');
       retry.hidden = !failed;
     }
   }
@@ -259,6 +284,10 @@ window.renderStudioRails = (items, { complete = true } = {}) => {
       try {
         source.items = await get(source.path, attempt);
         source.state = 'ready';
+        if (publicPage) {
+          try { localStorage.setItem(cacheKey(source.path), JSON.stringify(source.items)); }
+          catch { /* Rendering does not depend on storage. */ }
+        }
         render();
         return;
       } catch { /* Retry only the unavailable source. */ }

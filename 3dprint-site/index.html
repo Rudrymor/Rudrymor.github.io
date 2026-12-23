@@ -96,16 +96,10 @@ body .footer.frame a.vk-link{position:fixed;z-index:30;right:10px;bottom:calc(10
 body .footer.frame a.vk-link:after{content:'ВК';font:800 16px/1 system-ui}
 }</style></head>
 <style>
-/* Shared rows keep the two offers aligned as their copy changes. */
+/* Each heading takes as many lines as needed within its own column. */
 @media (min-width:681px) {
   body[data-layout="blend"] .stage {
-    grid-template:
-      "intro intro intro" auto
-      "toys robot parts" auto
-      "toys robot parts" auto
-      "toys robot parts" auto
-      "toys robot parts" auto
-      "toys robot parts" auto /
+    grid-template: "intro intro intro" auto "toys robot parts" auto /
       minmax(0,1fr) minmax(0,.95fr) minmax(0,1fr);
     row-gap: 0;
     align-content: center;
@@ -113,19 +107,15 @@ body .footer.frame a.vk-link:after{content:'ВК';font:800 16px/1 system-ui}
   body[data-layout="blend"] .intro { margin-bottom: clamp(15px,3vw,40px); }
   body[data-layout="blend"] .route {
     align-self: stretch;
-    grid-template-columns: minmax(0,1fr);
-    grid-template-rows: subgrid;
-    gap: 0;
+    grid-template: 1fr auto / minmax(0,1fr);
+    gap: 11px;
   }
-  body[data-layout="blend"] .route .exhibit { align-self: start; margin-bottom: 11px; }
   body[data-layout="blend"] .route-content {
-    grid-row: span 4;
-    display: grid;
-    grid-template-rows: subgrid;
-    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    overflow-wrap: anywhere;
   }
-  body[data-layout="blend"] .route-content > * { align-self: start; }
-  body[data-layout="blend"] .route-content .cta { align-self: end; }
   body[data-layout="blend"] .robot { align-self: center; }
 }
 </style>
