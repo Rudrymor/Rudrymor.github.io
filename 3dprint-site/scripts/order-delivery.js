@@ -73,14 +73,67 @@
     return data;
   }
   function copy(key, fallback, args) { return site?.text('order.feedback.' + key, fallback, args) ?? fallback; }
+
+  let confirmation;
+  function showConfirmation(output) {
+    if (!confirmation) {
+      const style = document.createElement('style');
+      style.textContent = `
+        .order-confirmation {
+          --confirm-accent:#e9b77f;--confirm-bg:#241b15;--confirm-text:#fff1df;
+          box-sizing:border-box;width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);
+          margin:auto;padding:clamp(28px,6vw,42px);border:1px solid var(--confirm-accent);
+          border-radius:24px;color:var(--confirm-text);background:radial-gradient(ellipse at top,#a36b362e,transparent 70%),var(--confirm-bg);
+          box-shadow:0 24px 90px #0009;text-align:center;font:16px/1.6 system-ui,sans-serif;
+          overflow:auto;
+        }
+        .order-confirmation[data-section="toys"] {
+          --confirm-accent:#a5c9f7;--confirm-bg:#172538;--confirm-text:#eef5ff;
+          background:radial-gradient(ellipse at top,#83b8fb33,transparent 70%),var(--confirm-bg);
+        }
+        .order-confirmation::backdrop {background:#080e18b8;backdrop-filter:blur(5px)}
+        .order-confirmation .order-confirmation-mark {
+          display:grid;place-items:center;width:76px;height:76px;margin:0 auto 20px;
+          border:2px solid var(--confirm-accent);border-radius:50%;color:var(--confirm-accent);
+          font:700 40px/1 system-ui,sans-serif;box-shadow:0 0 32px #e9b77f18;
+        }
+        .order-confirmation h2 {margin:0 0 12px;color:var(--confirm-accent);font:800 clamp(28px,6vw,36px)/1.15 system-ui,sans-serif;letter-spacing:-.03em}
+        .order-confirmation[data-section="toys"] h2 {font-family:Gabriola,'Palatino Linotype',Georgia,serif;font-size:clamp(34px,7vw,42px);letter-spacing:0}
+        .order-confirmation p {margin:0 0 26px;color:var(--confirm-text);font:inherit}
+        .order-confirmation button {
+          display:block;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:12px 20px;
+          border:2px solid var(--confirm-accent);border-radius:12px;background:var(--confirm-accent);
+          color:var(--confirm-bg);font:750 17px/1.3 system-ui,sans-serif;cursor:pointer;
+        }
+        .order-confirmation button:hover {filter:brightness(1.08)}
+        .order-confirmation button:focus-visible {outline:3px solid var(--confirm-text);outline-offset:4px}
+      `;
+      document.head.append(style);
+      confirmation = document.createElement('dialog');
+      confirmation.className = 'order-confirmation';
+      confirmation.setAttribute('aria-labelledby', 'order-confirmation-title');
+      confirmation.setAttribute('aria-describedby', 'order-confirmation-description');
+      confirmation.innerHTML = '<div class="order-confirmation-mark" aria-hidden="true">✓</div><h2 id="order-confirmation-title">Заказ принят!</h2><p id="order-confirmation-description"></p><button type="button" autofocus>Понятно</button>';
+      confirmation.querySelector('button').addEventListener('click', () => confirmation.close());
+      document.body.append(confirmation);
+    }
+    const toy = !!output.closest('#toys');
+    confirmation.dataset.section = toy ? 'toys' : 'parts';
+    confirmation.querySelector('p').textContent = toy
+      ? 'Заявка на игрушку отправлена мастеру. Мы свяжемся с вами, чтобы уточнить детали заказа.'
+      : 'Заявка на изготовление детали отправлена мастеру. Мы свяжемся с вами, чтобы обсудить размеры, материал и стоимость.';
+    if (!confirmation.open) confirmation.showModal();
+  }
+
   function report(result, response, output) {
     if (result?.status === 'success' && response.ok && result.ok === true && typeof result.order === 'string' && result.order) {
-      output.textContent = copy('success', 'Заявка принята. Номер: ' + result.order, {order:result.order});
+      const success = copy('success', 'Заявка принята. Мы свяжемся с вами.');
+      output.textContent = success.includes('{order}') ? 'Заявка принята. Мы свяжемся с вами.' : success;
+      showConfirmation(output);
       return false;
     }
-    const orderNumber = typeof result?.order === 'string' && result.order ? ' Номер: ' + result.order + '.' : '';
     if (result?.status === 'partial' && Number.isInteger(result.sent) && Number.isInteger(result.total)) {
-      output.textContent = copy('partial', 'Текст заявки принят. Доставлено файлов: ' + result.sent + ' из ' + result.total + '. Не отправляйте заявку повторно.', {sent:result.sent,total:result.total}) + orderNumber;
+      output.textContent = copy('partial', 'Текст заявки принят. Доставлено файлов: ' + result.sent + ' из ' + result.total + '. Не отправляйте заявку повторно.', {sent:result.sent,total:result.total});
       return false;
     }
     if (result?.status === 'price_changed' && response.status === 409) {
@@ -92,7 +145,7 @@
         Object.values(result?.fields || {}).filter(value => typeof value === 'string').join(' ') || result?.message || result?.error || copy('rejected','Заявка отклонена.');
       return true;
     }
-    output.textContent = copy('unknown', unknown) + orderNumber;
+    output.textContent = copy('unknown', unknown);
     return false;
   }
   async function init() {
