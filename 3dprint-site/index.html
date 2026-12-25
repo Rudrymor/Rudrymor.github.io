@@ -96,7 +96,7 @@ body .footer.frame a.vk-link{position:fixed;z-index:30;right:10px;bottom:calc(10
 body .footer.frame a.vk-link:after{content:'ВК';font:800 16px/1 system-ui}
 }</style></head>
 <style>
-/* Each heading takes as many lines as needed within its own column. */
+/* Keep each offer in normal text flow in both the site and editor previews. */
 @media (min-width:681px) {
   body[data-layout="blend"] .stage {
     grid-template: "intro intro intro" auto "toys robot parts" auto /
@@ -122,15 +122,20 @@ body .footer.frame a.vk-link:after{content:'ВК';font:800 16px/1 system-ui}
 <style>
 @media(max-width:680px) {
   body[data-layout="blend"] .stage {
-    grid-template: "intro intro" auto "robot robot" 1fr "toys parts" auto "toys parts" auto "toys parts" auto "toys parts" auto / minmax(0,1fr) minmax(0,1fr);
+    grid-template: "intro intro" auto "robot robot" auto "toys parts" auto /
+      minmax(0,1fr) minmax(0,1fr);
     row-gap: 0;
   }
   body[data-layout="blend"] .intro { margin-bottom: 14px; }
   body[data-layout="blend"] .robot { width:min(51%,240px);height:clamp(168px,46vw,230px);justify-self:center;margin-bottom:14px; }
-  body[data-layout="blend"] .route { display:grid;grid-template-rows:subgrid;gap:0; }
-  body[data-layout="blend"] .route-content { display:grid;grid-row:span 4;grid-template-rows:subgrid;align-self:stretch; }
-  body[data-layout="blend"] .route-content > * { align-self:start; }
-  body[data-layout="blend"] .route-content .cta { align-self:end; }
+  body[data-layout="blend"] .route {
+    display:flex;flex-direction:column;align-self:stretch;gap:0;
+  }
+  body[data-layout="blend"] .route-content {
+    display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;
+    flex:1;overflow-wrap:anywhere;
+  }
+  body[data-layout="blend"] .route-content .cta { margin-top:auto; }
 }
 </style>
 <body data-layout="blend">
