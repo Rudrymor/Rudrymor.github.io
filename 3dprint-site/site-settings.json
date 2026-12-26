@@ -1,6 +1,8 @@
 {
   "schemaVersion": 1,
-  "texts": {},
+  "texts": {
+    "home.heading": "Печатаем фигурки\nи детали"
+  },
   "requests": {
     "paused": false,
     "reason": ""
